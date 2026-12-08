@@ -2,11 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, repo-split]
   pull_request:
 
 jobs:
   eval:
+    # The paid evals are skipped on the repo-split test branch
+    if: github.ref != 'refs/heads/repo-split'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -19,11 +21,6 @@ jobs:
       - name: Install claude CLI
         run: npm install -g @anthropic-ai/claude-code
 
-      - name: Validate plugin manifest
-        run: |
-          claude plugin validate ./plugins/elmah-io
-          claude plugin validate .
-
       - name: Install eval runner dependencies
         working-directory: tests
         run: npm ci
@@ -34,8 +31,11 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node run-eval.mjs
 
-  openai-package:
+  sync-plugins:
+    # Copies skills/ and agents/ to the repos in sync.json. Runs on main after the evals pass,
+    # and on repo-split (evals skipped) while the sync is being tested.
     needs: eval
+    if: always() && github.event_name == 'push' && (needs.eval.result == 'success' || needs.eval.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,10 +44,8 @@ jobs:
         with:
           node-version: 20
 
-      - name: Build OpenAI plugin ZIP
-        run: node scripts/build-openai-zip.mjs
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: elmah-io-openai-plugin
-          path: dist/*.zip
+      - name: Sync to the repos in sync.json
+        env:
+          PLUGIN_SYNC_TOKEN: ${{ secrets.PLUGIN_SYNC_TOKEN }}
+        # Without the secret this only says what it would sync
+        run: node scripts/sync-skills.mjs --push

@@ -12,5 +12,5 @@ desktop.ini
 # Node (eval test runner)
 node_modules/
 
-# OpenAI plugin build output
-dist/
+# Eval harness plugin (built by tests/run-eval.mjs)
+tests/.harness/

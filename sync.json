@@ -1,0 +1,8 @@
+{
+  "repos": [
+    "elmahio/elmah-io-claude-plugin",
+    "elmahio/elmah-io-cursor-plugin",
+    "elmahio/elmah-io-openai-plugin"
+  ],
+  "paths": ["skills", "agents"]
+}

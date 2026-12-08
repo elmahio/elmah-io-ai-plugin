@@ -2,53 +2,37 @@
 
 Guidance for Claude Code when working in this repository.
 
-## Versioning
+## What this repo is
 
-The plugin version lives in three places that must always match:
+The shared source for the elmah.io AI plugins: `skills/`, `agents/` and the `tests/` that check them.
+It knows nothing about individual plugins. Manifests, MCP config, icons, READMEs, versions, changelogs
+and packaging live in the plugin repositories listed in `sync.json`. Do not add any plugin-specific
+file here (no `.claude-plugin/`, `.cursor-plugin/`, `.openai-plugin/`, `.mcp.json`, marketplace files or
+per-plugin build scripts). The only place that names the plugin repos is `sync.json`.
 
-- `plugins/elmah-io/.claude-plugin/plugin.json`
-- `.cursor-plugin/plugin.json` (repo root)
-- `.openai-plugin/plugin.json`
+## Syncing
 
-`scripts/build-openai-zip.mjs` fails if they differ. It builds the OpenAI
-submission ZIP into `dist/` (run by the `openai-package` workflow). The ZIP is
-uploaded manually in the OpenAI dashboard; there is no upload API.
+`scripts/sync-skills.mjs` copies the folders in `sync.json` (`skills`, `agents`) into every repo listed
+there and touches nothing else in them. CI runs it (the `sync-plugins` job, secret `PLUGIN_SYNC_TOKEN`)
+after the evals pass on `main`, and on the `repo-split` branch with the evals skipped. Without the
+secret it only says what it would sync. Run `node scripts/sync-skills.mjs` for a dry run (set
+`PLUGIN_SYNC_TOKEN` to compare against the real repos). The synced folders in the plugin repos are
+overwritten on every sync, so never edit them there.
 
-Every release also needs a dated entry at the top of `CHANGELOG.md`.
+A skill or agent change only reaches users when each plugin repo cuts a release (version bump and
+changelog). After finishing a change to a skill or the agent, remind the user that each plugin repo
+needs a release. Don't bump versions here: there are none.
 
-Do not bump the version automatically, and do not bump it as part of an
-ordinary change. The owner often makes several commits before cutting a
-release. Instead, after finishing a change that affects users (skills, the
-agent, MCP config, manifests, guardrails), ask whether this should be a new
-version. If yes, ask which bump it is (patch, minor or major), then update both
-manifests and add the changelog entry in the same commit. Changes that only
-touch `tests/`, CI or docs usually don't need a release, but mention it if
-unsure.
-
-Marketplace installs only update when the version changes, so a user-facing fix
-that ships without a bump may never reach installed copies.
-
-## Layout
-
-The plugin lives in `plugins/elmah-io/` so the Claude plugin directory can be
-submitted that folder alone. It refuses scripts and package files from
-organizations that aren't Verified, and `tests/` and `scripts/` have both. Keep
-those, `.github/` and `.openai-plugin/` outside the folder, and don't add
-`.mjs`, `.sh` or package manager files inside it, and no MCP file Claude Code
-doesn't read (the directory refuses its Cursor-style `auth` field). The Cursor manifest
-lives at the repo root, outside the folder, because the directory scans every
-file in the folder and refuses the Cursor manifest's `auth` field. Its `skills`
-and `agents` paths point down into `plugins/elmah-io/`. The root
-`.claude-plugin/marketplace.json` points at the folder and
-`.cursor-plugin/marketplace.json` at the repo root.
-
-## Commits and pushes
-
-Always ask before committing or pushing, even after being told to go ahead with
-a task.
+Agent frontmatter is restricted by the Claude plugin directory for unverified organizations: only
+`name`, `description` and `model`, no `tools` or `background`, and no scripts or package files in a
+plugin repo.
 
 ## Tests
 
-`claude plugin validate .` checks the manifests. The evals run every skill and
-the agent against a mock MCP server (see `tests/README.md`) and use real API
-credit in CI, so don't re-run them needlessly.
+The evals run every skill and the agent against a mock MCP server (see `tests/README.md`). They load
+a throwaway plugin that `tests/run-eval.mjs` builds from `skills/` and `agents/` into `tests/.harness/`.
+They use real API credit in CI, so don't re-run them needlessly.
+
+## Commits and pushes
+
+Always ask before committing or pushing, even after being told to go ahead with a task.

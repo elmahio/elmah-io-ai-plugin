@@ -10,14 +10,21 @@
 // Usage: node run-eval.mjs [scenario-name-substring]
 
 import { spawn } from "node:child_process";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, rmSync, mkdirSync, cpSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import yaml from "js-yaml";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..");
-const PLUGIN_DIR = join(REPO_ROOT, "plugins", "elmah-io");
+// A throwaway plugin made of the shared skills and agents. The real plugin repos hold the manifests;
+// the evals only need something Claude Code can load (the MCP server comes from the mock config below).
+const PLUGIN_DIR = join(__dirname, ".harness");
+rmSync(PLUGIN_DIR, { recursive: true, force: true });
+mkdirSync(join(PLUGIN_DIR, ".claude-plugin"), { recursive: true });
+writeFileSync(join(PLUGIN_DIR, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "elmah-io", version: "0.0.0", description: "Eval harness" }));
+cpSync(join(REPO_ROOT, "skills"), join(PLUGIN_DIR, "skills"), { recursive: true });
+cpSync(join(REPO_ROOT, "agents"), join(PLUGIN_DIR, "agents"), { recursive: true });
 const MOCK_SERVER = join(__dirname, "mocks", "server.mjs");
 const MCP_CONFIG = join(__dirname, "mocks", "mcp-config.json");
 
@@ -28,7 +35,7 @@ function findEvalFiles() {
   const entries = readdirSync(__dirname, { withFileTypes: true });
   const files = [];
   for (const e of entries) {
-    if (!e.isDirectory() || e.name === "mocks") continue;
+    if (!e.isDirectory() || e.name === "mocks" || e.name === ".harness") continue;
     const p = join(__dirname, e.name, "eval.yaml");
     if (existsSync(p)) files.push({ skill: e.name, path: p });
   }

@@ -1,12 +1,11 @@
 # Contributing
 
-This repo packages elmah.io as an AI plugin: skills, an agent, and MCP wiring
-for Claude Code, Cursor, and any other MCP-compatible editor. Contributions —
-new skills, fixes to existing ones, editor support — are welcome.
+This repo holds the shared skills and agent for the elmah.io AI plugins.
+Contributions, such as new skills and fixes to existing ones, are welcome.
 
 ## Adding or editing a skill
 
-Skills live in `plugins/elmah-io/skills/<skill-name>/SKILL.md`.
+Skills live in `skills/<skill-name>/SKILL.md`.
 
 **Naming**: kebab-case, leading with the action the user is trying to take —
 `debug-production-error`, `check-uptime-status`. Prefer a verb the user would
@@ -34,24 +33,12 @@ did the wrong thing.
 
 ## Adding or editing the agent
 
-`plugins/elmah-io/agents/deployment-watchdog.md` follows the same frontmatter idea, plus
+`agents/deployment-watchdog.md` follows the same frontmatter idea, plus
 `model`. The Claude plugin directory refuses `tools` and `background` from
 organizations that aren't verified, so don't add them. Other fields are documented in [Claude Code's plugin
 reference](https://code.claude.com/docs/en/plugins-reference). Use a real
 model identifier (`sonnet`, `opus`, `haiku`) — not `fast`, which is a Claude
 Code session toggle, not a valid subagent model value.
-
-## MCP wiring
-
-The same MCP server is defined in the shape each editor expects:
-
-- `plugins/elmah-io/.mcp.json` for Claude Code, found by convention
-- `mcpServers` inside `.cursor-plugin/plugin.json` (repo root) for Cursor
-
-Cursor needs its `auth` block there. The Claude plugin directory refuses unknown
-fields in MCP files, so don't add a Cursor-shaped `mcp.json` to the folder.
-
-If you change the server URL or auth shape, update both.
 
 ## Testing your change
 
@@ -69,14 +56,12 @@ If you added or changed a skill's workflow, add or update the matching
 `tests/<skill-name>/eval.yaml` scenario. See `tests/README.md` for the
 assertion schema. CI runs the full suite on every push and PR.
 
-## Manifests
+## Where things live
 
-`plugins/elmah-io/.claude-plugin/plugin.json` and
-`.cursor-plugin/plugin.json` (repo root) hold per-editor metadata (name,
-description, keywords). Skills and agents are auto-discovered from `skills/` and
-`agents/` in that folder — don't add `"skills"` or `"agents"` path fields
-to `plugin.json`; a directory string there fails Claude Code's manifest
-validation and breaks plugin loading entirely.
+This repository only holds the skills, the agent and the tests. Manifests, MCP config, icons and
+packaging live in the plugin repositories listed in `sync.json`, and CI copies `skills/` and
+`agents/` into them. A change here reaches users through a new release of each plugin, which is
+made in that plugin's repository.
 
 ## License
 

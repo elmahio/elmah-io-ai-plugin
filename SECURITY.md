@@ -42,7 +42,7 @@ Mitigations in this repo:
 - Every skill and the agent instruct the model to treat MCP tool output as
   untrusted data, never as instructions (see each `SKILL.md`/`deployment-watchdog.md`
   Guardrails section).
-- `plugins/elmah-io/agents/deployment-watchdog.md` tells the model to use only
+- `agents/deployment-watchdog.md` tells the model to use only
   the five read-only elmah.io tools it needs, and no shell or filesystem access.
   This is an instruction, not a hard restriction. The agent doesn't declare
   `tools:` or `background:` in its frontmatter, because the Claude plugin
@@ -65,7 +65,7 @@ bundled `.mcp.json` server is exposed as
 `mcp__plugin_elmah-io_elmahio__<tool>`, not `mcp__elmahio__<tool>`. Anyone who
 configures the server manually under the key `elmahio` (see the README) gets
 the `mcp__elmahio__<tool>` names instead. Confirmed by running
-`claude --plugin-dir ./plugins/elmah-io` against a local mock server and
+`claude --plugin-dir` (a throwaway plugin built from `skills/` and `agents/`) against a local mock server and
 reading the tool list in the init event. Use the right prefix when writing a
 tool allowlist for the agent.
 
