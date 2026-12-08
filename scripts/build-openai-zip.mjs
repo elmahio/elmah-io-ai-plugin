@@ -41,8 +41,8 @@ for (const f of ['logo', 'composerIcon', 'logoDark', 'composerIconDark']) {
 for (const s of iface.screenshots ?? []) if (!existsSync(join(src, s))) fail(`screenshot missing: ${s}`);
 
 // Versions must match the other editors' manifests
-for (const p of ['.claude-plugin/plugin.json', '.cursor-plugin/plugin.json']) {
-  const v = readJson(join(pluginDir, p)).version;
+for (const p of ['plugins/elmah-io/.claude-plugin/plugin.json', '.cursor-plugin/plugin.json']) {
+  const v = readJson(join(root, p)).version;
   if (v !== manifest.version) fail(`version ${manifest.version} does not match ${p} (${v})`);
 }
 

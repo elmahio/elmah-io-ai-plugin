@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 - 2026-12-08
+
+- The Cursor manifest moved from `plugins/elmah-io/.cursor-plugin/` to
+  `.cursor-plugin/` at the repo root, so the Claude plugin directory no longer
+  scans it. Its `auth` block was the reason the directory refused 1.4.0. The
+  Cursor manifest now points at the skills and agent inside `plugins/elmah-io/`
+
 ## 1.4.0 - 2026-11-19
 
 - The plugin moved to `plugins/elmah-io/` so the Claude plugin directory can

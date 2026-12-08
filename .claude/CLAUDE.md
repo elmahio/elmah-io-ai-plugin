@@ -7,7 +7,7 @@ Guidance for Claude Code when working in this repository.
 The plugin version lives in three places that must always match:
 
 - `plugins/elmah-io/.claude-plugin/plugin.json`
-- `plugins/elmah-io/.cursor-plugin/plugin.json`
+- `.cursor-plugin/plugin.json` (repo root)
 - `.openai-plugin/plugin.json`
 
 `scripts/build-openai-zip.mjs` fails if they differ. It builds the OpenAI
@@ -35,10 +35,12 @@ submitted that folder alone. It refuses scripts and package files from
 organizations that aren't Verified, and `tests/` and `scripts/` have both. Keep
 those, `.github/` and `.openai-plugin/` outside the folder, and don't add
 `.mjs`, `.sh` or package manager files inside it, and no MCP file Claude Code
-doesn't read (the directory refuses its Cursor-style `auth` field). Cursor manifest paths can't
-use `..`, so each editor's manifest stays next to the skills. The root
-`.claude-plugin/marketplace.json` and `.cursor-plugin/marketplace.json` point
-at the folder.
+doesn't read (the directory refuses its Cursor-style `auth` field). The Cursor manifest
+lives at the repo root, outside the folder, because the directory scans every
+file in the folder and refuses the Cursor manifest's `auth` field. Its `skills`
+and `agents` paths point down into `plugins/elmah-io/`. The root
+`.claude-plugin/marketplace.json` points at the folder and
+`.cursor-plugin/marketplace.json` at the repo root.
 
 ## Commits and pushes
 

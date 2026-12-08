@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "elmah-io",
-      "source": "plugins/elmah-io",
+      "source": "./",
       "description": "Error monitoring and log management for your production apps. Query logs, investigate errors, track deployments, and check uptime."
     }
   ]

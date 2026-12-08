@@ -46,7 +46,7 @@ Code session toggle, not a valid subagent model value.
 The same MCP server is defined in the shape each editor expects:
 
 - `plugins/elmah-io/.mcp.json` for Claude Code, found by convention
-- `mcpServers` inside `plugins/elmah-io/.cursor-plugin/plugin.json` for Cursor
+- `mcpServers` inside `.cursor-plugin/plugin.json` (repo root) for Cursor
 
 Cursor needs its `auth` block there. The Claude plugin directory refuses unknown
 fields in MCP files, so don't add a Cursor-shaped `mcp.json` to the folder.
@@ -72,7 +72,7 @@ assertion schema. CI runs the full suite on every push and PR.
 ## Manifests
 
 `plugins/elmah-io/.claude-plugin/plugin.json` and
-`plugins/elmah-io/.cursor-plugin/plugin.json` hold per-editor metadata (name,
+`.cursor-plugin/plugin.json` (repo root) hold per-editor metadata (name,
 description, keywords). Skills and agents are auto-discovered from `skills/` and
 `agents/` in that folder — don't add `"skills"` or `"agents"` path fields
 to `plugin.json`; a directory string there fails Claude Code's manifest

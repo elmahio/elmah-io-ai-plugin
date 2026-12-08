@@ -8,7 +8,7 @@ This plugin connects any MCP-compatible AI editor to the [elmah.io MCP server](h
 
 | Editor | Manifest |
 |---|---|
-| Cursor | `plugins/elmah-io/.cursor-plugin/` |
+| Cursor | `.cursor-plugin/` |
 | Claude Code | `plugins/elmah-io/.claude-plugin/` |
 | ChatGPT and Codex | `.openai-plugin/` |
 
